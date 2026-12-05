@@ -211,10 +211,6 @@ export function http(method, url, opts, done) {
 	return done('no HTTP transport: install ucode-mod-socket or ucode-mod-uclient', null);
 };
 
-<<<<<<< HEAD
-export function session(cfg) {
-	let host = cfg.host ?? '192.168.8.1';
-=======
 /* ---- error log ------------------------------------------------------
  * Every failed modem exchange is recorded here: when, which request,
  * which code, who asked for it (daemon poll / panel call / login) and
@@ -294,7 +290,6 @@ export function errlog(size, logger) {
 export function session(cfg) {
 	let host = cfg.host ?? '192.168.8.1';
 	let elog = cfg.errlog ?? errlog(100);
->>>>>>> 58f89dd (Guncelleme - 2026-12-05 21:01)
 	let base = 'http://' + host;
 	let self = {
 		cookie: null,
@@ -313,10 +308,7 @@ export function session(cfg) {
 		ecc_error: null
 	};
 	let queue = [], busy = false;
-<<<<<<< HEAD
-=======
 	let ctx = 'api', in_login = false;   // source of the running job, for the error log
->>>>>>> 58f89dd (Guncelleme - 2026-12-05 21:01)
 
 	/* ---- job queue: one exchange chain at a time ---- */
 	function pump() {
@@ -377,12 +369,6 @@ export function session(cfg) {
 
 	// normalise a response into (err, value)
 	//  err: null | { code, text } | "transport message"
-<<<<<<< HEAD
-	function parse(err, res, cb) {
-		self.requests++;
-		if (err) {
-			self.errors++;
-=======
 	// remember a failure in the error log; returns the log entry
 	function note(method, path, e) {
 		self.errors++;
@@ -400,50 +386,33 @@ export function session(cfg) {
 		self.requests++;
 		if (err) {
 			note(method, path, err);
->>>>>>> 58f89dd (Guncelleme - 2026-12-05 21:01)
 			return cb(err, null);
 		}
 		absorb(res);
 		let x = P.xml_parse(res.body);
 		if (!x) {
 			if (res.status >= 400) {
-<<<<<<< HEAD
-				self.errors++;
-				return cb({ code: 'http' + res.status, text: 'HTTP ' + res.status }, null);
-=======
 				let e = { code: 'http' + res.status, text: 'HTTP ' + res.status };
 				note(method, path, e);
 				return cb(e, null);
->>>>>>> 58f89dd (Guncelleme - 2026-12-05 21:01)
 			}
 			// some config endpoints return non-XML; hand back raw
 			return cb(null, res.body);
 		}
 		if (x.name == 'error') {
-<<<<<<< HEAD
-			self.errors++;
-=======
->>>>>>> 58f89dd (Guncelleme - 2026-12-05 21:01)
 			let code = '' + (x.value?.code ?? '?');
 			let e = { code, text: P.error_text(code) };
 			for (let k in [ 'count', 'remaincount', 'waittime' ])
 				if (x.value?.[k] != null && x.value[k] !== '')
 					e[k] = +x.value[k];
-<<<<<<< HEAD
-=======
 			note(method, path, e);
->>>>>>> 58f89dd (Guncelleme - 2026-12-05 21:01)
 			return cb(e, null);
 		}
 		cb(null, x.value);
 	}
 
 	function raw(method, path, body, extra, timeout, cb) {
-<<<<<<< HEAD
-		http(method, base + path, { headers: headers(extra), body, timeout, transport: cfg.transport }, (e, r) => parse(e, r, cb));
-=======
 		http(method, base + path, { headers: headers(extra), body, timeout, transport: cfg.transport }, (e, r) => parse(e, r, cb, method, path));
->>>>>>> 58f89dd (Guncelleme - 2026-12-05 21:01)
 	}
 
 	function token(cb) {
@@ -542,11 +511,7 @@ export function session(cfg) {
 							}
 						}
 					}
-<<<<<<< HEAD
-					parse(he, res, cb);
-=======
 					parse(he, res, cb, 'POST', path);
->>>>>>> 58f89dd (Guncelleme - 2026-12-05 21:01)
 				});
 			});
 		});
@@ -569,8 +534,6 @@ export function session(cfg) {
 			self.login_block_until = time() + max(+(e?.waittime ?? 0) * ((+(e?.waittime ?? 0) > 1000) ? 0.001 : 1), cfg.login_backoff ?? 300) + 5;
 			self.fail_streak = 0;
 		}
-<<<<<<< HEAD
-=======
 		// 108005: the modem's login slot is held by another session (its web page,
 		// the AI Life app, or one of our own sessions that was dropped without a
 		// logout). It frees up when that session logs out or times out on the
@@ -579,7 +542,6 @@ export function session(cfg) {
 			self.fail_streak = (self.fail_streak ?? 0) + 1;
 			self.login_block_until = time() + min(60, 15 * (1 << min(self.fail_streak - 1, 2)));
 		}
->>>>>>> 58f89dd (Guncelleme - 2026-12-05 21:01)
 		// anything else (protokol/HTTP hatası, cihaz meşgul, oturum başka yerde açık):
 		// tek-oturumlu modemde bu çoğu zaman GEÇİCİdir (web arayüzü/AI Life oturumu
 		// almıştır), diğer taraf kapanınca hemen düzelir. Bu yüzden kısa, hızlı
@@ -591,8 +553,6 @@ export function session(cfg) {
 		cb(e, null);
 	}
 
-<<<<<<< HEAD
-=======
 	// Give our login slot back to the modem. The modem allows a single logged-in
 	// session; a session we simply forget stays "logged in" there until it times
 	// out and every new login is refused with 108005 meanwhile.
@@ -615,7 +575,6 @@ export function session(cfg) {
 		});
 	}
 
->>>>>>> 58f89dd (Guncelleme - 2026-12-05 21:01)
 	// dev=true logs in through the modem's "developermode" route (loginflag=2),
 	// which grants the extra endpoints (band/freq locking, /api/developer/*).
 	function do_login(cb, dev) {
@@ -626,24 +585,18 @@ export function session(cfg) {
 				? 'login stopped after a wrong username/password - fix it in Settings'
 				: sprintf('login paused for %ds after a failed attempt', self.login_block_until - time()) });
 
-<<<<<<< HEAD
-=======
 		if (self.logged_in)
 			return do_logout(() => do_login(cb, dev));
 
->>>>>>> 58f89dd (Guncelleme - 2026-12-05 21:01)
 		self.logged_in = false;
 		self.dev_session = false;
 		self.cookie = null;
 		self.tokens = [];
 		self.seen = {};
 		let lf = dev ? '2' : null;
-<<<<<<< HEAD
-=======
 		in_login = true;
 		let user_cb = cb;
 		cb = (e, v) => { in_login = false; user_cb(e, v); };
->>>>>>> 58f89dd (Guncelleme - 2026-12-05 21:01)
 
 		// fetch "/" first so the device hands out a SessionID cookie
 		http('GET', base + '/', { headers: headers({}), timeout: 8000, transport: cfg.transport }, (e0, r0) => {
@@ -686,25 +639,6 @@ export function session(cfg) {
 
 
 	/* ---- request with one automatic re-login ---- */
-<<<<<<< HEAD
-	function with_login(run, cb) {
-		enqueue((release) => {
-			run((e, v) => {
-				let code = (type(e) == 'object') ? e.code : null;
-				if (code && P.RELOGIN_CODES[code]) {
-					do_login((le) => {
-						if (le) {
-							release();
-							return cb(le, null);
-						}
-						run((e2, v2) => { release(); cb(e2, v2); });
-					});
-					return;
-				}
-				release();
-				cb(e, v);
-			});
-=======
 	// token errors: the session itself may still be fine, a fresh token often is enough
 	const TOKEN_CODES = { '125001': 1, '125002': 1, '125003': 1 };
 
@@ -763,7 +697,6 @@ export function session(cfg) {
 				return do_login((le) => le ? done(le, null) : go());
 			}
 			go();
->>>>>>> 58f89dd (Guncelleme - 2026-12-05 21:01)
 		});
 	}
 
@@ -773,14 +706,6 @@ export function session(cfg) {
 	// re-logs in normally on its next cycle. Serialised through the queue.
 	function dev_op(run, cb) {
 		enqueue((release) => {
-<<<<<<< HEAD
-			let finish = (e, v) => {
-				// drop whatever session we hold; next poll re-logs in as normal user
-				self.logged_in = false; self.dev_session = false;
-				self.cookie = null; self.tokens = []; self.seen = {};
-				release();
-				cb(e, v);
-=======
 			ctx = 'devmode';
 			let finish = (e, v) => {
 				// give the developer session back; next poll logs in as normal user
@@ -790,7 +715,6 @@ export function session(cfg) {
 					release();
 					cb(e, v);
 				});
->>>>>>> 58f89dd (Guncelleme - 2026-12-05 21:01)
 			};
 			do_login((le) => {
 				if (le)
@@ -818,15 +742,6 @@ export function session(cfg) {
 			server_signature_ok: self.sig_ok,
 			requests: self.requests,
 			errors: self.errors,
-<<<<<<< HEAD
-			queued: length(queue),
-			ecc: { server_key: self.ecc_pub != null, ready: self.kp != null, error: self.ecc_error }
-		}),
-		get: (path, cb, opts) => with_login((k) => do_get(path, opts, k), cb),
-		post: (path, body, cb, opts) => with_login((k) => do_post(path, body, opts, k), cb),
-		post_enc: (path, body, enctype, cb, opts) => with_login((k) => do_post_enc(path, body, enctype, opts, k), cb),
-		login: (cb) => enqueue((release) => {
-=======
 			errors_recovered: elog.recovered,
 			errors_last_5min: elog.summary().last_5min,
 			queued: length(queue),
@@ -838,20 +753,16 @@ export function session(cfg) {
 		errlog: elog,
 		login: (cb) => enqueue((release) => {
 			ctx = 'api';
->>>>>>> 58f89dd (Guncelleme - 2026-12-05 21:01)
 			self.login_block_until = 0;
 			do_login((e, v) => { release(); cb(e, v); });
 		}),
 		dev_op,
-<<<<<<< HEAD
-=======
 		// queued: log out (daemon stop / config change)
 		close: () => { self.closed = true; },
 		logout: (cb) => enqueue((release) => {
 			ctx = 'api';
 			do_logout(() => { release(); if (cb) cb(); });
 		}),
->>>>>>> 58f89dd (Guncelleme - 2026-12-05 21:01)
 		reset: () => { self.logged_in = false; self.cookie = null; self.tokens = []; self.login_block_until = 0; self.kp = null; self.ecc_pub = null; }
 	};
 };

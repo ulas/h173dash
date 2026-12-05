@@ -169,10 +169,7 @@ uci commit h173; /etc/init.d/h173 restart
 | `show_ids` | `0` | IMEI/IMSI/ICCID'yi tam göster (`1`) ya da maskele (`0`). |
 | `transport` | `auto` | `auto` / `socket` / `uclient` (auto = `ucode-mod-socket` varsa socket). |
 | `sms_mode` | `auto` | `auto` / `ecc` (web arayüzü, şifreli) / `classic` (AI Life, düz). |
-<<<<<<< HEAD
-=======
 | `log` | `0` | `1`: başarısız her modem isteğini sistem günlüğüne de yaz (`logread -e h173`). `0`: yalnız `ubus call h173 errors`. |
->>>>>>> 58f89dd (Guncelleme - 2026-12-05 21:01)
 
 > Parola gizli kalsın diye `/etc/config/h173` izni `600`'dür; `uci` komutları yine çalışır.
 
@@ -267,8 +264,6 @@ Kaldırmadan sonra tarayıcıyı **Ctrl+Shift+R** ile yenileyin.
 - Kullanıcı adı (`vodafone`/`admin`) ve `host` doğru mu?
 - `logread -e h173` modem giriş hatası gösterebilir.
 
-<<<<<<< HEAD
-=======
 **"İstek / hata" sayısı yüksek görünüyor**
 - Sayaç daemon başladığından beri **toplamdır** ve yeniden girişle kendiliğinden düzelen
   hataları da içerir (modem oturumu düşünce ilk istek hata sayılır, giriş yapılıp tekrarlanır).
@@ -304,7 +299,6 @@ Kaldırmadan sonra tarayıcıyı **Ctrl+Shift+R** ile yenileyin.
 - Beklerken daemon modeme istek göndermez; 15 sn, 30 sn, sonra dakikada bir yeniden dener.
 - Modemin web sayfası ya da AI Life açıksa oradan çıkış yapın.
 
->>>>>>> 58f89dd (Guncelleme - 2026-12-05 21:01)
 **Daemon sürekli yeniden başlıyor**
 - `logread -e h173` ile hatayı görün; genelde eksik `ucode-mod-*` ya da yanlış
   modem adresi/parolasıdır.

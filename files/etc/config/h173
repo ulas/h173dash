@@ -15,8 +15,5 @@ config h173 'main'
 	option transport 'auto'
 	# SMS: auto | ecc (web UI method, encrypted) | classic (AI Life app method, plain)
 	option sms_mode 'auto'
-<<<<<<< HEAD
-=======
 	# copy every failed modem request to the system log (logread); 0 = only in 'ubus call h173 errors'
 	option log '0'
->>>>>>> 58f89dd (Guncelleme - 2026-12-05 21:01)

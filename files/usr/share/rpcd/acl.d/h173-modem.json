@@ -10,12 +10,8 @@
 					"config_get",
 					"sms_contacts",
 					"sms_thread",
-<<<<<<< HEAD
-					"band_info"
-=======
 					"band_info",
 					"errors"
->>>>>>> 58f89dd (Guncelleme - 2026-12-05 21:01)
 				]
 			}
 		},
@@ -28,12 +24,8 @@
 					"config_set",
 					"sms_send",
 					"sms_delete",
-<<<<<<< HEAD
-					"sms_read"
-=======
 					"sms_read",
 					"errors_clear"
->>>>>>> 58f89dd (Guncelleme - 2026-12-05 21:01)
 				]
 			}
 		}

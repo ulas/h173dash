@@ -314,10 +314,7 @@ export const ERRORS = {
 	'108001': 'wrong username',
 	'108002': 'wrong password',
 	'108003': 'already logged in',
-<<<<<<< HEAD
-=======
 	'108005': 'another session is logged in to the modem (web page, AI Life app or an old session); retrying',
->>>>>>> 58f89dd (Guncelleme - 2026-12-05 21:01)
 	'108006': 'wrong password',
 	'108007': 'too many failed logins, wait',
 	'113018': 'system busy',
