@@ -84,11 +84,17 @@ ayarlanır ve `rpcd` yeniden başlatılır; bunlar olmazsa panel "oturum geçers
 
 ### A) GitHub'dan, derlemesiz (önerilen)
 
-Router'a SSH ile bağlanın ve (kendi GitHub kullanıcı adınızla) tek satırı çalıştırın:
+Router'a SSH ile bağlanın ve tek satırı çalıştırın:
 
 ```sh
-wget -qO- https://raw.githubusercontent.com/ulas/h173dash/main/install.sh \
-  | REPO=ulas/h173dash sh
+wget -qO- https://raw.githubusercontent.com/ulas/h173dash/main/install.sh | sh
+```
+
+Başka bir depo ya da dal için başına `REPO=kullanici/depo BRANCH=dal` ekleyin.
+Depoyu router'a kopyalayıp açtıysanız betik GitHub'dan indirmez, yanındaki dosyaları kurar:
+
+```sh
+sh /tmp/h173dash/install.sh
 ```
 
 Betik sırayla şunları yapar — her adımı açıkça:
@@ -103,6 +109,8 @@ Betik sırayla şunları yapar — her adımı açıkça:
    dokunmaz** (modem parolanız korunur). İzni `600` yapar (parola gizli kalsın).
 5. **ubus + servis:** `uhttpd.main.ubus_prefix=/ubus` ayarlar, daemon'ı
    `enable`+`start` eder, `rpcd` ve `uhttpd`'yi yeniden başlatır.
+6. **Denetim:** daemon'ın ayağa kalkıp kalkmadığını kontrol eder ve sürümünü yazar;
+   kalkmadıysa `logread -e h173` ile hataya bakmanızı söyler.
 
 Bitince panel `http://<router-ip>/` adresinde olur.
 
@@ -116,12 +124,22 @@ Panel **noarch** (`PKGARCH:=all`) olduğundan **herhangi bir** güncel OpenWrt S
 (apk nesli: 24.10+/snapshot) ile derlenebilir; üretilen `.apk` mimariden bağımsızdır
 ve cihazınıza kurulur.
 
-**Lokalde (kendi SDK'nızla):**
+**Lokalde (kendi SDK'nızla).** Paketi derleyin (çıktı `dist-pkg/h173dash_*.apk`):
+
 ```sh
-./build.sh /yol/openwrt-sdk        # → dist-pkg/h173dash_*.apk
+./build.sh /yol/openwrt-sdk
+```
+
+Router'a kopyalayın:
+
+```sh
 scp dist-pkg/h173dash_*.apk root@192.168.1.1:/tmp/
+```
+
+Router'a kurun (eski sürümlerde `opkg install /tmp/h173dash_*.ipk`):
+
+```sh
 ssh root@192.168.1.1 'apk add --allow-untrusted /tmp/h173dash_*.apk'
-#   eski sürüm:  opkg install /tmp/h173dash_*.ipk
 ```
 Paket kurulunca bağımlılıklar **otomatik** çözülür ve postinst ubus/daemon ayarını
 yapar; ek işlem gerekmez.
@@ -141,16 +159,31 @@ Kurulumdan sonra modem web parolasını girin (panel bununla modeme bağlanır):
 
 ```sh
 uci set h173.main.password='MODEM_WEB_SIFRESI'
+```
+
+```sh
 uci commit h173
+```
+
+```sh
 /etc/init.d/h173 restart
 ```
 
-Modem farklı bir IP/kullanıcıdaysa (köprü moduna göre değişir):
+Modem farklı bir IP/kullanıcıdaysa (köprü moduna göre değişir), modemin web adresi:
+
 ```sh
-uci set h173.main.host='192.168.8.1'      # modemin web adresi
-uci set h173.main.username='vodafone'     # ya da 'admin'
-uci commit h173; /etc/init.d/h173 restart
+uci set h173.main.host='192.168.8.1'
 ```
+
+Kullanıcı adı (`vodafone` ya da `admin`):
+
+```sh
+uci set h173.main.username='vodafone'
+```
+
+Ardından yukarıdaki `uci commit h173` ve `/etc/init.d/h173 restart` komutlarını çalıştırın.
+
+> Bu ayarlar panelde **Modem → Modem Bağlantısı** sayfasından da yapılabilir.
 
 ---
 
@@ -179,6 +212,10 @@ uci commit h173; /etc/init.d/h173 restart
 
 - **A yoluyla kurduysanız:** aynı `install.sh` tek satırını tekrar çalıştırın.
   Yeni dosyalar üzerine yazılır, **`/etc/config/h173` (parolanız) korunur.**
+  Güncellemeden sonra tarayıcıda **Ctrl+Shift+R** ile yenileyin.
+- h173d **0.6.8 öncesinden** güncelliyorsanız: eski daemon modemden çıkış yapmadığı için
+  yeni daemon birkaç dakika "bekliyor" gösterebilir (modem eski oturumu kendi zaman
+  aşımında kapatana kadar). Bu bir kez olur.
 - **Paketle kurduysanız:** yeni `.apk`'yı `apk add --allow-untrusted ...` ile kurun.
 
 ---
@@ -207,10 +244,22 @@ wget -qO- https://raw.githubusercontent.com/ulas/h173dash/main/uninstall.sh | sh
 > köprüsünü kullanır; sadece `--purge` bunu geri alır.
 
 ### Tamamen elle
+
+Daemon'ı durdurun ve kapatın:
+
 ```sh
 /etc/init.d/h173 stop; /etc/init.d/h173 disable
-rm -rf /www/dash /usr/sbin/h173d /usr/libexec/h173-ecdh /usr/share/ucode/h173 \
-       /usr/share/rpcd/acl.d/h173-*.json /etc/init.d/h173 /etc/config/h173
+```
+
+Dosyaları silin:
+
+```sh
+rm -rf /www/dash /usr/sbin/h173d /usr/libexec/h173-ecdh /usr/share/ucode/h173 /usr/share/rpcd/acl.d/h173-*.json /etc/init.d/h173 /etc/config/h173
+```
+
+Servisleri yenileyin:
+
+```sh
 /etc/init.d/rpcd restart; /etc/init.d/uhttpd restart
 ```
 Kaldırmadan sonra tarayıcıyı **Ctrl+Shift+R** ile yenileyin.
